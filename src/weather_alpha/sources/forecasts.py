@@ -345,28 +345,31 @@ class ForecastCollector:
 def summarize_forecast(payload: dict[str, Any], station: StationConfig) -> dict[str, Any]:
     hourly = payload.get("hourly") if isinstance(payload.get("hourly"), dict) else {}
     times = hourly.get("time") if isinstance(hourly, dict) else []
-    temps = hourly.get("temperature_2m") if isinstance(hourly, dict) else []
+    hourly_temperatures = hourly.get("temperature_2m") if isinstance(hourly, dict) else []
     now = datetime.now(ZoneInfo(station.timezone))
     local_date = now.date()
-    rows: list[tuple[datetime, float]] = []
-    for raw_time, raw_temp in zip(times or [], temps or [], strict=False):
+    today_forecasts: list[tuple[datetime, float]] = []
+    for raw_time, raw_temperature in zip(times or [], hourly_temperatures or [], strict=False):
         try:
-            dt = datetime.fromisoformat(str(raw_time))
-            if dt.tzinfo is None:
-                dt = dt.replace(tzinfo=ZoneInfo(station.timezone))
-            temp = float(raw_temp)
+            forecast_time = datetime.fromisoformat(str(raw_time))
+            if forecast_time.tzinfo is None:
+                forecast_time = forecast_time.replace(tzinfo=ZoneInfo(station.timezone))
+            temperature_c = float(raw_temperature)
         except (TypeError, ValueError):
             continue
-        if dt.date() == local_date:
-            rows.append((dt, temp))
-    remaining = [
-        (dt, temp) for dt, temp in rows if dt >= now.replace(minute=0, second=0, microsecond=0)
+        if forecast_time.date() == local_date:
+            today_forecasts.append((forecast_time, temperature_c))
+    current_hour = now.replace(minute=0, second=0, microsecond=0)
+    remaining_forecasts = [
+        (forecast_time, temperature_c)
+        for forecast_time, temperature_c in today_forecasts
+        if forecast_time >= current_hour
     ]
-    daily_max = max((temp for _, temp in rows), default=None)
-    remaining_max = max((temp for _, temp in remaining), default=None)
-    max_time = None
-    if rows:
-        max_time = max(rows, key=lambda row: row[1])[0].isoformat()
+    daily_max_c = max((temperature_c for _, temperature_c in today_forecasts), default=None)
+    remaining_max_c = max((temperature_c for _, temperature_c in remaining_forecasts), default=None)
+    time_of_max = None
+    if today_forecasts:
+        time_of_max = max(today_forecasts, key=lambda row: row[1])[0].isoformat()
     return {
         "local_date": local_date.isoformat(),
         "grid_latitude": payload.get("latitude"),
@@ -374,10 +377,10 @@ def summarize_forecast(payload: dict[str, Any], station: StationConfig) -> dict[
         "grid_elevation": payload.get("elevation"),
         "timezone": payload.get("timezone"),
         "generationtime_ms": payload.get("generationtime_ms"),
-        "today_hourly_max_c": daily_max,
-        "remaining_hourly_max_c": remaining_max,
-        "today_hourly_max_time": max_time,
-        "hourly_points_today": len(rows),
+        "today_hourly_max_c": daily_max_c,
+        "remaining_hourly_max_c": remaining_max_c,
+        "today_hourly_max_time": time_of_max,
+        "hourly_points_today": len(today_forecasts),
     }
 
 
