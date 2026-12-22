@@ -1,10 +1,10 @@
 # Polymarket Weather Alpha Tester
 
-Could airport weather observations tell you anything useful about the price of a daily high on Polymarket? This repo records forecasts, station readings and market prices for Amsterdam, London, Los Angeles and New York.
+For New York, the temperature in this project comes from LaGuardia. The recorder saves that station's observations alongside forecasts and prices for Polymarket's daily high. It does the same for [Schiphol, London City and Los Angeles International](config/stations.yaml).
 
-The project stopped in October 2026. No real orders were placed. Replaying the recorded signals didn't establish a tradable edge. The [results](docs/RESULTS.md) explain how little it took to wipe out the paper return and which inputs were missing.
+I stopped the experiment in October 2026. Of the 19 signals reconstructed after the fact, three won. At one share per signal the whole replay came out $0.073 ahead; another cent of cost per signal would have put it in the red. No real orders were placed. The [results](docs/RESULTS.md) have the assumptions and the problems with the data.
 
-To try the CLI and run the tests on Windows, use Python 3.11 or newer:
+The original recordings and fitted models aren't in the repo. You can still run the CLI and tests. On Windows, with Python 3.11 or newer:
 
 ```powershell
 python -m venv .venv
@@ -14,6 +14,6 @@ weather-alpha --help
 python -m pytest -q
 ```
 
-The checkout doesn't include the original data or fitted models. If you want to collect fresh observations, copy [.env.example](.env.example) to `.env` and fill in the settings for the providers you use. The Weather Underground collector also needs Chromium: `python -m playwright install chromium`.
+If you want fresh readings, copy [.env.example](.env.example) to `.env` and fill in the settings for the providers you plan to use. For the Weather Underground collector, you'll also need `python -m playwright install chromium`.
 
 [MIT license](LICENSE).
