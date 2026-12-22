@@ -27,15 +27,19 @@ class Check:
 async def run_doctor(cfg: AppConfig) -> list[Check]:
 
     checks: list[Check] = []
-    expected = {"EHAM", "KLGA", "KLAX", "EGLC"}
-    actual = set(cfg.selected_station_ids)
+    baseline_station_ids = {"EHAM", "KLGA", "KLAX", "EGLC"}
+    selected_station_ids = set(cfg.selected_station_ids)
     peer_ids = {
         peer.upper() for station in cfg.stations.values() for peer in station.peer_station_ids
     }
-    all_awc_ids = actual | peer_ids
+    all_awc_ids = selected_station_ids | peer_ids
     checks.append(Check("stations", len(cfg.stations) >= 4, f"configured={len(cfg.stations)}"))
     checks.append(
-        Check("baseline_station_ids", expected.issubset(actual), f"actual={sorted(actual)}")
+        Check(
+            "baseline_station_ids",
+            baseline_station_ids.issubset(selected_station_ids),
+            f"actual={sorted(selected_station_ids)}",
+        )
     )
     checks.append(
         Check(
@@ -95,16 +99,16 @@ async def run_doctor(cfg: AppConfig) -> list[Check]:
         except Exception as exc:
             checks.append(_exception_check("aviation_weather", exc))
 
-        sample_station = sorted(actual)[0]
+        sample_station_id = sorted(selected_station_ids)[0]
         try:
             tgftp = await http.get(
-                f"https://tgftp.nws.noaa.gov/data/observations/metar/stations/{sample_station}.TXT"
+                f"https://tgftp.nws.noaa.gov/data/observations/metar/stations/{sample_station_id}.TXT"
             )
             checks.append(
                 Check(
                     "nws_tgftp",
-                    tgftp.status == 200 and sample_station.encode() in tgftp.body,
-                    f"HTTP {tgftp.status}, {len(tgftp.body)} bytes, sample={sample_station}",
+                    tgftp.status == 200 and sample_station_id.encode() in tgftp.body,
+                    f"HTTP {tgftp.status}, {len(tgftp.body)} bytes, sample={sample_station_id}",
                 )
             )
             clock_responses.append(("nws", tgftp))
@@ -127,16 +131,16 @@ async def run_doctor(cfg: AppConfig) -> list[Check]:
         except Exception as exc:
             checks.append(_exception_check("polymarket_gamma", exc))
 
-        sample = next(iter(cfg.stations.values()))
+        forecast_station = next(iter(cfg.stations.values()))
         try:
             forecast = await http.get(
                 "https://api.open-meteo.com/v1/forecast",
                 params={
-                    "latitude": sample.latitude,
-                    "longitude": sample.longitude,
+                    "latitude": forecast_station.latitude,
+                    "longitude": forecast_station.longitude,
                     "hourly": "temperature_2m",
                     "forecast_days": 1,
-                    "timezone": sample.timezone,
+                    "timezone": forecast_station.timezone,
                 },
             )
             checks.append(
@@ -152,7 +156,7 @@ async def run_doctor(cfg: AppConfig) -> list[Check]:
 
         checks.append(_clock_offset_check(clock_responses))
 
-        if any(s.sources.knmi for s in cfg.stations.values()):
+        if any(station.sources.knmi for station in cfg.stations.values()):
             key = (
                 os.getenv("KNMI_OPEN_DATA_API_KEY", "").strip()
                 or os.getenv("KNMI_API_KEY", "").strip()
@@ -196,11 +200,11 @@ async def run_doctor(cfg: AppConfig) -> list[Check]:
             if notification_key:
                 checks.append(await _knmi_notification_check(notification_key))
 
-        if any(s.sources.wis2 for s in cfg.stations.values()):
+        if any(station.sources.wis2 for station in cfg.stations.values()):
             checks.append(await _wis2_check())
 
         playwright = await _playwright_check()
-        playwright.required = any(s.sources.wunderground for s in cfg.stations.values())
+        playwright.required = any(station.sources.wunderground for station in cfg.stations.values())
         checks.append(playwright)
         checks.append(_clock_service_check())
     finally:
