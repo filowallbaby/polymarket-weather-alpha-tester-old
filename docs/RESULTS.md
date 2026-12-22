@@ -1,6 +1,6 @@
 # What the replay showed
 
-The October 2026 review reconstructed 19 signals several days after the fact. Three won. The model had put their average chance of winning at 54.1%. There were no verified fills, and the experiment never reached its required coverage.
+The October 2026 review reconstructed 19 signals several days after the fact. Three won. Across all 19 signals, the model's average predicted chance of winning was 54.1%. There were no verified fills, and the experiment never reached its required coverage.
 
 At one share per signal, the whole replay came out **$0.073 ahead** using the observed asking prices, modeled fees and a $0.02 buffer. One more cent of cost on each signal would have wiped out that return.
 
