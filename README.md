@@ -1,21 +1,19 @@
 # Polymarket Weather Alpha Tester
 
-Data recorder and research tools for daily maximum-temperature markets in Amsterdam, London, Los Angeles and New York.
+For New York, the temperature in this project comes from LaGuardia. The recorder saves that station's observations alongside forecasts and prices for Polymarket's daily high. It does the same for [Schiphol, London City and Los Angeles International](config/stations.yaml).
 
-Discontinued. No tradable edge demonstrated. No real orders placed. Known model and execution issues are listed in [results](docs/RESULTS.md).
+I stopped the experiment in October 2026. Of the 19 signals reconstructed after the fact, three won. At one share per signal the whole replay came out $0.073 ahead; another cent of cost per signal would have put it in the red. No real orders were placed. The [results](docs/RESULTS.md) have the assumptions and the problems with the data.
 
-Python 3.11+.
+The original recordings and fitted models aren't in the repo. You can still run the CLI and tests. On Windows, with Python 3.11 or newer:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -e ".[all,dev]"
-playwright install chromium
-Copy-Item .env.example .env
+python -m pip install -e ".[all,dev]"
 weather-alpha --help
 python -m pytest -q
 ```
 
-Historical data and fitted models are not included. Configure provider credentials in `.env` before collecting data.
+If you want fresh readings, copy [.env.example](.env.example) to `.env` and fill in the settings for the providers you plan to use. For the Weather Underground collector, you'll also need `python -m playwright install chromium`.
 
-MIT license.
+[MIT license](LICENSE).

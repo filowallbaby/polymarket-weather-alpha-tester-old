@@ -1,16 +1,14 @@
-# Results
+# What the replay showed
 
-Development stopped after the October 2026 review.
+The October 2026 review reconstructed 19 signals several days after the fact. Three won. Across all 19 signals, the model's average predicted chance of winning was 54.1%. There were no verified fills, and the experiment never reached its required coverage.
 
-The post-registration replay had 19 signals and 3 wins, against a mean predicted probability of 54.1%. One share per signal returned $0.073 total after observed asks, modeled fees and a $0.02 buffer. One additional cent of cost per signal made the result negative.
+At one share per signal, the whole replay came out **$0.073 ahead** using the observed asking prices, modeled fees and a $0.02 buffer. One more cent of cost on each signal would have wiped out that return.
 
-Signals were reconstructed days later. These were not verified fills, and the registered experiment never met its coverage requirements.
+Four problems showed up in the review:
 
-Known issues:
+- The live feature files were missing 17 of the 39 inputs the model expected.
+- Historical changes in US temperatures were expressed in Fahrenheit, while pretraining used Celsius.
+- The training set covered 09:00, 12:00 and 15:00. Live scoring ran throughout the day.
+- Some stale or invalid order books passed the quote checks.
 
-- 17 of 39 model features were missing from the reviewed live feature files.
-- Historical US temperature changes used Fahrenheit; pretraining used Celsius.
-- Training covered 09:00, 12:00 and 15:00; live scoring covered the full day.
-- Quote validation did not consistently reject invalid or stale books.
-
-No tradable edge established. The implementation remains uncorrected.
+Development stopped after that review. Those issues are still in the code, so the replay isn't evidence of a tradable edge.
